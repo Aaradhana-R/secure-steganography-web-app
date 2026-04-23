@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Audio Steg Terminal</title>
+
+<style>
+body { margin:0; background:black; color:#00ff00; font-family:monospace; overflow:hidden; }
+canvas { position:fixed; top:0; left:0; z-index:-1; }
+
+.terminal {
+    width:700px; margin:80px auto;
+    background:rgba(0,0,0,0.9);
+    padding:20px;
+    border:1px solid #00ff00;
+    border-radius:10px;
+    box-shadow:0 0 15px #00ff00;
+}
+
+input, textarea, select {
+    width:100%; background:black; color:#00ff00;
+    border:1px solid #00ff00; padding:8px; margin-top:10px;
+}
+
+button {
+    margin-top:10px; width:100%; padding:10px;
+    background:black; color:#00ff00;
+    border:1px solid #00ff00; cursor:pointer;
+}
+
+button:hover { background:#00ff00; color:black; }
+
+.output { margin-top:15px; border-top:1px solid #00ff00; padding-top:10px; }
+</style>
+</head>
+
+<body>
+
+<canvas id="matrix"></canvas>
+
+<div class="terminal">
+<div>root@audio-steg:~$ Audio Steganography</div>
+
+<form method="POST" enctype="multipart/form-data">
+
+<label>> Select Action</label>
+<select name="action">
+    <option value="encode">Encode Audio</option>
+    <option value="decode">Decode Audio</option>
+</select>
+
+<label>> Upload Audio (.wav)</label>
+<input type="file" name="file" required>
+
+<label>> Enter Message</label>
+<textarea name="message"></textarea>
+
+<label>> Enter Password</label>
+<input type="password" name="password" required>
+
+<button type="submit">EXECUTE</button>
+
+</form>
+
+<div class="output">
+{% if result %}
+<p>> {{ result }}</p>
+{% endif %}
+</div>
+
+</div>
+
+<script>
+// SAME MATRIX SCRIPT
+var canvas = document.getElementById("matrix");
+var ctx = canvas.getContext("2d");
+
+canvas.height = window.innerHeight;
+canvas.width = window.innerWidth;
+
+var letters = "01".split("");
+var fontSize = 14;
+var columns = canvas.width / fontSize;
+var drops = [];
+
+for (var x = 0; x < columns; x++) drops[x] = 1;
+
+function draw() {
+    ctx.fillStyle = "rgba(0,0,0,0.05)";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle = "#0f0";
+    ctx.font = fontSize + "px monospace";
+
+    for (var i = 0; i < drops.length; i++) {
+        var text = letters[Math.floor(Math.random()*letters.length)];
+        ctx.fillText(text, i*fontSize, drops[i]*fontSize);
+        if (drops[i]*fontSize > canvas.height && Math.random()>0.975) drops[i]=0;
+        drops[i]++;
+    }
+}
+setInterval(draw, 33);
+</script>
+
+</body>
+</html>
